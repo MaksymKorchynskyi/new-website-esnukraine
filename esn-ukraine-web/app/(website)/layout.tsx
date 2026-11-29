@@ -5,6 +5,7 @@ import { draftMode } from "next/headers";
 import "@/app/globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import RouteScrollReset from "@/components/layout/RouteScrollReset";
 import CookieBanner from "@/components/layout/CookieBanner";
 import { Analytics } from "@vercel/analytics/react";
 import AnalyticsLoader from "@/components/analytics/AnalyticsLoader";
@@ -64,8 +65,10 @@ export default async function WebsiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // data-scroll-behavior: Next.js turns the smooth scrolling off while it switches pages,
+  // so a new page appears instantly instead of gliding up from the old scroll position
   return (
-    <html lang="en" className={`${manrope.variable}`}>
+    <html lang="en" className={`${manrope.variable}`} data-scroll-behavior="smooth">
       <body className="font-sans antialiased bg-white text-gray-900 w-full max-w-full">
         {/* Keyboard users can jump past the header; visible only while focused */}
         <a
@@ -82,6 +85,7 @@ export default async function WebsiteLayout({
           <Header />
           <div id="content" className="flex-grow">{children}</div>
           <Footer />
+          <RouteScrollReset />
           <AnalyticsLoader />
           <Analytics />
         </div>
