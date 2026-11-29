@@ -162,7 +162,7 @@ export default async function Home() {
               </div>
 
               <div className="flex flex-row items-center justify-start gap-4 sm:gap-8 pt-3 sm:pt-4 flex-wrap">
-                <p className="text-2xl sm:text-4xl font-black text-esn-dark shrink-0">#ESNukraine</p>
+                <p className="text-2xl sm:text-4xl font-black text-esn-dark shrink-0">#ESNUkraine</p>
 
                 <div>
                   <Link
