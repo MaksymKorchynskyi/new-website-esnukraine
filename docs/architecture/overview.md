@@ -135,7 +135,7 @@ esn-ukraine-web/
 │   ├── globals.css
 │   └── icon.png  apple-icon.png  favicon.ico
 ├── components/
-│   ├── layout/               # Header, Footer, LanguageSwitcher, CookieBanner, CookieSettings
+│   ├── layout/               # Header, Footer, RouteScrollReset, CookieBanner, CookieSettings
 │   ├── sections/             # *.client.tsx: Hero, Events, NetworkCollage, NewsletterForm, Board
 │   ├── ui/                   # Card, AttachmentFiles, PhotoGalleryLightbox, PolicyPageLayout, UkraineMap, UnderDevelopment
 │   └── analytics/            # AnalyticsLoader (PostHog after consent)

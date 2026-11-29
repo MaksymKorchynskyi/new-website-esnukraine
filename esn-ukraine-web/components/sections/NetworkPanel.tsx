@@ -53,10 +53,12 @@ export default function NetworkPanel({ photos }: NetworkPanelProps) {
           </p>
           <Link
             href="/our-sections"
-            className="group mt-7 inline-flex items-center gap-2 rounded-full bg-esn-dark px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-lg shadow-esn-dark/20 transition-colors hover:bg-esn-magenta sm:mt-8 sm:text-sm"
+            aria-label="View our sections"
+            // Same size as the "Read More" button above the map: padding, height and type match
+            className="group mt-7 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-esn-dark bg-esn-dark px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-esn-magenta hover:bg-esn-magenta sm:mt-8 sm:border-2 sm:px-8 sm:py-3 sm:text-sm"
           >
-            View Our Sections
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            Our Sections
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
           </Link>
         </div>
       </div>

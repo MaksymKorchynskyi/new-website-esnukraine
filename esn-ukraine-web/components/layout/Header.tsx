@@ -7,11 +7,7 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 
 import { MAIN_NAV, SOCIAL_LINKS } from '@/lib/navigation';
 import type { NavItem, NavItemMega, NavItemDropdown } from '@/lib/navigation';
-import LanguageSwitcher from './LanguageSwitcher';
 import { lockScroll } from '@/lib/scrollLock';
-
-const scrollBehavior = (): ScrollBehavior =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -136,7 +132,7 @@ const Header = () => {
             onClick={(e) => {
               if (window.location.pathname === '/') {
                 e.preventDefault();
-                window.scrollTo({ top: 0, behavior: scrollBehavior() });
+                window.scrollTo({ top: 0, behavior: 'instant' });
               }
             }}
             className="flex items-center transition-opacity duration-200 hover:opacity-90 cursor-pointer shrink-0"
@@ -234,10 +230,7 @@ const Header = () => {
           </div>
 
           {/* Right Side */}
-          <div className="flex items-center space-x-4 shrink-0">
-            <div className="hidden sm:block">
-              <LanguageSwitcher />
-            </div>
+          <div className="flex items-center shrink-0">
             <button
               ref={menuButtonRef}
               type="button"
@@ -264,8 +257,8 @@ const Header = () => {
         {isMobileMenuOpen && (
           <div id="mobile-menu" className="xl:hidden bg-white border-t border-gray-100 relative z-50 shadow-xl max-h-[calc(100dvh-76px)] sm:max-h-[calc(100dvh-84px)] overflow-y-auto overscroll-contain">
             <div className="px-4 py-6 space-y-6">
-              {/* Social + Language */}
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
+              {/* Social */}
+              <div className="pb-4 border-b border-gray-100">
                 <div className="flex items-center gap-2 flex-wrap">
                   {SOCIAL_LINKS.map(({ Icon, href, label }) => (
                     <a
@@ -280,7 +273,6 @@ const Header = () => {
                     </a>
                   ))}
                 </div>
-                <LanguageSwitcher />
               </div>
 
               {/* Menu Items */}

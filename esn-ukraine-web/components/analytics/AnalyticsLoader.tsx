@@ -25,10 +25,10 @@ function AnalyticsLoaderImpl() {
       if (getConsent()?.analytics) {
         const ph = await startAnalytics();
         const url = currentUrl(route.current.pathname, route.current.query);
-        // First page view after consent (the route-change effect ran before PostHog loaded)
-        if (ph && lastTracked.current !== url) {
+        // First page view of the visit (or right after consent): the route-change
+        // effect already ran while PostHog was still loading and could not send it
+        if (ph && lastTracked.current !== url && capturePageview(url)) {
           lastTracked.current = url;
-          capturePageview(url);
         }
       } else {
         stopAnalytics();
@@ -44,8 +44,9 @@ function AnalyticsLoaderImpl() {
   useEffect(() => {
     const url = currentUrl(pathname, query);
     if (lastTracked.current === url) return;
-    lastTracked.current = url;
-    capturePageview(url);
+    // Only marked as tracked once it was really sent, so the consent effect
+    // above sends it when PostHog finishes loading
+    if (capturePageview(url)) lastTracked.current = url;
   }, [pathname, query]);
 
   return null;

@@ -91,9 +91,10 @@ sequenceDiagram
 ```
 
 - On page load, `AnalyticsLoader` reads the stored consent. With analytics accepted earlier, PostHog starts right away; visitors who accepted on the old site keep their consent.
-- A `$pageview` is sent on every route change while analytics are on.
+- A `$pageview` is sent for the page the visitor lands on and on every route change while analytics are on. A URL is marked as tracked only once its page view was really sent, so the landing page view is not lost while `posthog-js` is still downloading.
 - If the visitor later withdraws consent in the cookie settings, capturing stops and the PostHog identifiers are cleared.
 - If `NEXT_PUBLIC_POSTHOG_KEY` is missing, PostHog stays inactive.
+- PostHog does not start on local machines (`next dev`, `localhost`, `127.0.0.1`, `*.local`), so local testing stays out of the production data. [`NEXT_PUBLIC_POSTHOG_ENABLE_LOCAL`](../reference/environment-variables.md#next_public_posthog_enable_local) turns it on for local testing. The PostHog project's test-account filter also excludes events whose `$host` contains `localhost` or `127.0.0.1`.
 
 ## Vercel Web Analytics
 

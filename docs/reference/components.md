@@ -11,8 +11,8 @@ A catalogue of the React components and shared modules in `esn-ukraine-web/`. Fo
 | Component | Type | Purpose | Used in |
 |---|---|---|---|
 | `Header.tsx` | Client | Fixed header with the five-colour ESN stripe, the logo and the main menu. From 1280 px wide: dropdown menus (hover and click, closes on <kbd>Esc</kbd>). Below that: a full-height mobile menu with social links and scroll locking. Data: `MAIN_NAV`, `SOCIAL_LINKS` | Root layout |
-| `Footer.tsx` | Client | Mission statement, social links, contact emails (general: `ukraine-nr@esn.org`, technical: `web-master@esnukraine.org`), quick links and policy links. Client only because the logo scrolls to the top when you are already on the homepage | Root layout |
-| `LanguageSwitcher.tsx` | Client | A static "EN / UA" indicator. UA is shown as "coming soon"; there is no translation yet | `Header` |
+| `Footer.tsx` | Client | Mission statement, social links, contact emails (general: `ukraine-nr@esn.org`, technical: `web-master@esnukraine.org`), quick links and policy links. Client only because the logo jumps to the top when you are already on the homepage | Root layout |
+| `RouteScrollReset.tsx` | Client | Opens every new page at its top, instantly. Next.js skips scrolling when the new page's top is already in view; back/forward keeps the browser's scroll restoration and `#anchor` links are left to the browser. Works together with `data-scroll-behavior="smooth"` on `<html>`, which turns smooth scrolling off during route changes | Root layout |
 | `CookieBanner.tsx` | Client | The cookie consent banner, plus the settings dialog. Listens for `esn-open-cookie-settings` | Root layout |
 | `CookieSettings.tsx` | Client | Accessible dialog for cookie preferences with an analytics toggle and a focus trap | `CookieBanner` |
 

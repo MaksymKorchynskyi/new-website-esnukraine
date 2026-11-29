@@ -17,8 +17,7 @@ export default function Footer() {
                             onClick={(e) => {
                                 if (window.location.pathname === '/') {
                                     e.preventDefault();
-                                    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                                    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+                                    window.scrollTo({ top: 0, behavior: 'instant' });
                                 }
                             }}
                             className="inline-block self-start mb-5 hover:opacity-90 transition-opacity cursor-pointer group"

@@ -233,7 +233,8 @@ export default function HeroSection({ slides }: HeroSectionProps) {
         <div className="flex-1 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-[153px] lg:pt-10 xl:gap-16">
 
           {/* ─── PHOTO CARD ─── */}
-          {/* Mobile: edge-to-edge 4:3. Tablet: rounded 16:9 card. Desktop: 3:2 card on the right, max 680px wide */}
+          {/* Mobile: edge-to-edge 3:2 (16:10 on the narrowest phones), lower than a 4:3 photo so the slide and its controls stay close to one screen.
+              Tablet: rounded 16:9 card. Desktop: 3:2 card on the right, max 680px wide */}
           <div className="relative md:px-12 md:pt-8 lg:order-2 lg:col-span-6 lg:flex lg:justify-end lg:px-0 lg:pt-0">
             <div className="relative w-full lg:max-w-[640px] xl:max-w-[680px]">
               {/* ─── CARD STACK — tablet & desktop: the next story peeks out from behind the
@@ -286,7 +287,7 @@ export default function HeroSection({ slides }: HeroSectionProps) {
                 </button>
               )}
 
-              <div className="relative aspect-[4/3] overflow-hidden bg-white/5 [mask-image:linear-gradient(to_bottom,#000_65%,transparent)] md:aspect-video md:[mask-image:none] md:rounded-2xl md:shadow-2xl md:shadow-black/30 md:ring-1 md:ring-white/10 lg:aspect-[3/2] lg:rounded-3xl">
+              <div className="relative aspect-[3/2] max-[374px]:aspect-[16/10] overflow-hidden bg-white/5 [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] md:aspect-video md:[mask-image:none] md:rounded-2xl md:shadow-2xl md:shadow-black/30 md:ring-1 md:ring-white/10 lg:aspect-[3/2] lg:rounded-3xl">
                 {slides.map((slide, index) => {
                   if (!mounted.has(index)) return null;
                   const isActive = index === currentSlide;
@@ -322,7 +323,7 @@ export default function HeroSection({ slides }: HeroSectionProps) {
           {/* ─── TEXT ─── */}
           {/* Every slide's text is stacked in one grid cell, so the block is as tall as the
               tallest slide and the layout never jumps when the slide changes */}
-          <div className="grid px-5 pt-6 sm:px-12 md:pt-12 lg:order-1 lg:col-span-6 lg:px-0 lg:pt-0">
+          <div className="grid px-5 pt-5 sm:px-12 sm:pt-6 md:pt-12 lg:order-1 lg:col-span-6 lg:px-0 lg:pt-0">
             {slides.map((slide, index) => {
               const isActive = index === currentSlide;
               // The page has a permanent sr-only h1; slide titles are h2
@@ -378,18 +379,18 @@ export default function HeroSection({ slides }: HeroSectionProps) {
         </div>
 
         {/* ─── CONTROLS & NAVIGATION ─── */}
-        <div className="px-5 pb-6 pt-8 sm:px-12 sm:pb-10 lg:absolute lg:inset-x-16 lg:bottom-0 lg:px-0 xl:inset-x-24">
+        <div className="px-5 pb-6 pt-6 sm:px-12 sm:pb-10 sm:pt-8 lg:absolute lg:inset-x-16 lg:bottom-0 lg:px-0 xl:inset-x-24">
           {/* Dots, scroll cue and arrows all sit on one centre line */}
           <div className="relative flex items-center justify-between border-t border-white/20 pt-4 sm:pt-6">
 
             {/* Progress Indicators */}
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-4">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => goTo(idx)}
-                  className="group relative flex cursor-pointer items-center py-2.5 sm:py-0"
+                  className="group relative flex cursor-pointer items-center px-0.5 py-3 sm:px-0 sm:py-0"
                   aria-label={`Go to slide ${idx + 1}`}
                   aria-current={idx === currentSlide}
                 >
@@ -432,7 +433,7 @@ export default function HeroSection({ slides }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={prevSlide}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:bg-white hover:text-esn-dark sm:h-12 sm:w-12"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white hover:text-esn-dark active:bg-white active:text-esn-dark sm:h-12 sm:w-12 sm:border-white/20 sm:bg-white/5"
                 aria-label="Previous slide"
               >
                 <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -440,7 +441,7 @@ export default function HeroSection({ slides }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={nextSlide}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:bg-white hover:text-esn-dark sm:h-12 sm:w-12"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white hover:text-esn-dark active:bg-white active:text-esn-dark sm:h-12 sm:w-12 sm:border-white/20 sm:bg-white/5"
                 aria-label="Next slide"
               >
                 <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
