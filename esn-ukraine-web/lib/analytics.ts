@@ -9,11 +9,23 @@ type PostHog = typeof import('posthog-js').default;
 let instance: PostHog | null = null;
 let loading: Promise<PostHog | null> | null = null;
 
+/**
+ * Local development (`next dev`, or `next start` on this machine) shares the
+ * production PostHog project, so it is kept out of the data. Set
+ * NEXT_PUBLIC_POSTHOG_ENABLE_LOCAL=true to test the analytics locally.
+ */
+function isLocalEnvironment(): boolean {
+  if (process.env.NEXT_PUBLIC_POSTHOG_ENABLE_LOCAL === 'true') return false;
+  if (process.env.NODE_ENV === 'development') return true;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.local');
+}
+
 export async function startAnalytics(): Promise<PostHog | null> {
   if (instance) return instance;
   if (typeof window === 'undefined') return null;
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key) return null;
+  if (!key || isLocalEnvironment()) return null;
 
   if (!loading) {
     loading = import('posthog-js').then(({ default: posthog }) => {
@@ -43,6 +55,9 @@ export function stopAnalytics(): void {
   loading = null;
 }
 
-export function capturePageview(url: string): void {
-  instance?.capture('$pageview', { $current_url: url });
+/** Returns false while PostHog is not loaded (no consent yet, or still downloading). */
+export function capturePageview(url: string): boolean {
+  if (!instance) return false;
+  instance.capture('$pageview', { $current_url: url });
+  return true;
 }
