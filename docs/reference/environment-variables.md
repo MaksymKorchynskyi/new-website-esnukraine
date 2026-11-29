@@ -27,6 +27,7 @@ Every environment variable the application reads, where it is used, whether it i
 | [`CONTACT_EMAIL_TO`](#contact_email_from-and-contact_email_to) | Server | Optional | `app/api/contact/route.ts` |
 | [`RATE_LIMIT_SALT`](#rate_limit_salt) | Server | Optional | `lib/server/request-guards.ts` |
 | [`NEXT_PUBLIC_POSTHOG_KEY`](#next_public_posthog_key) | Public | No | `lib/analytics.ts` |
+| [`NEXT_PUBLIC_POSTHOG_ENABLE_LOCAL`](#next_public_posthog_enable_local) | Public | No (local testing only) | `lib/analytics.ts` |
 | [`VERCEL_ENV`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`](#variables-set-by-vercel) | Server | Set by Vercel | Root layout, newsletter API |
 | `NODE_ENV` | — | Set by Next.js | `sanity/lib/fetch.ts`, `sanity.config.ts`, newsletter API |
 
@@ -120,6 +121,10 @@ The PostHog project API key for the EU Cloud. This key is public by design. If i
 
 **Where to get it:** PostHog (eu.posthog.com) → **Project settings** → **Project API key**.
 
+### `NEXT_PUBLIC_POSTHOG_ENABLE_LOCAL`
+
+PostHog does not start on local machines (`next dev`, and any build opened on `localhost`, `127.0.0.1` or a `*.local` host), so local testing does not add events to the production project. Set this to `true` in `.env.local` to test the analytics locally; the events then go to the same PostHog project. Do not set it in Vercel.
+
 ## Variables set by Vercel
 
 These are Vercel's system environment variables, which Vercel provides automatically. Do not define them yourself.
@@ -148,6 +153,7 @@ Recommended configuration per Vercel environment:
 | `RESEND_API_KEY`, `RESEND_AUDIENCE_ID` | Optional | Optional | Required |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Optional | Optional | Required |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Optional | Optional | Recommended |
+| `NEXT_PUBLIC_POSTHOG_ENABLE_LOCAL` | Optional (local only) | Not needed | Not needed |
 
 > [!NOTE]
 > **To confirm:** which values are currently set for each environment (Vercel → **Settings** → **Environment Variables**).

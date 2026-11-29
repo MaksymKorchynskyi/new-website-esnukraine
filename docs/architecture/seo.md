@@ -114,7 +114,7 @@ Access to the property is managed in Search Console under **Settings → Users a
 
 ## Language
 
-The website copy is in English. The root layout sets `<html lang="en">` and the Open Graph locale `en_US`. The language switcher in the header shows "UA" as "coming soon". If you add translated content, keep `lang` in line with the language of each page, and declare the language versions with `alternates.languages`, which renders `hreflang` links.
+The website copy is in English. The root layout sets `<html lang="en">` and the Open Graph locale `en_US`. If you add translated content, keep `lang` in line with the language of each page, and declare the language versions with `alternates.languages`, which renders `hreflang` links.
 
 ## Redirects from the previous website
 
