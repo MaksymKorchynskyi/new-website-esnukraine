@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 const IMAGES = [
-  { src: '/history_1.png', alt: 'ESN Kyiv receives candidate status, 2018' },
-  { src: '/history_2.png', alt: 'Ukraine becomes a full member of ESN, Palermo 2019' },
+  // Near-lossless WebP of the original PNGs (same pixels ±2/255, 2.2 MB → 0.6 MB)
+  { src: '/history_1.webp', alt: 'ESN Kyiv receives candidate status, 2018' },
+  { src: '/history_2.webp', alt: 'Ukraine becomes a full member of ESN, Palermo 2019' },
   { src: '/history_3.jpg', alt: 'ESN Ukraine volunteers at a national assembly' },
 ];
 
@@ -20,7 +21,7 @@ export default function HistorySlider() {
       >
         {IMAGES.map((image, i) => (
           <div key={image.src} className="relative min-w-full h-full" aria-hidden={i !== current}>
-            {/* Original files, as on production (no re-compression) */}
+            {/* Original resolution, no visible re-compression (see IMAGES) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image.src}

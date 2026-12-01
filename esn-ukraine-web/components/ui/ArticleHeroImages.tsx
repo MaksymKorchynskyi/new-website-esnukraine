@@ -13,8 +13,10 @@ interface ArticleHeroImagesProps {
 /**
  * Shared hero body for news and event pages: decorative banner at 10% opacity
  * behind the text, featured photo on the right. Image sources, sizes and
- * quality match the production site (16:9 crops at quality 75); only the
- * featured photo gets `priority`, since it is the LCP candidate.
+ * quality match the production site (16:9 crops at quality 75). The featured
+ * photo gets `priority`; the banner is loaded at once too (not lazily), because
+ * as the widest image it is the LCP element on desktop and on pages without a
+ * featured photo.
  */
 export default function ArticleHeroImages({ mainImage, bannerImage, title, children }: ArticleHeroImagesProps) {
   const banner = hasAsset(bannerImage) ? bannerImage : hasAsset(mainImage) ? mainImage : null;
@@ -28,6 +30,7 @@ export default function ArticleHeroImages({ mainImage, bannerImage, title, child
             src={urlFor(banner).width(1920).height(1080).url()}
             alt=""
             fill
+            loading="eager"
             className="object-cover"
           />
         </div>
