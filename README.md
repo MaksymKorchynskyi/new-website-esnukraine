@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MaksymKorchynskyi/new-website-esnukraine/main/esn-ukraine-web/public/logo-esn-ukraine-white.png">
-  <img src="https://raw.githubusercontent.com/MaksymKorchynskyi/new-website-esnukraine/main/esn-ukraine-web/public/logo-esn-ukraine.png" alt="ESN Ukraine logo" width="260">
-</picture>
+<img src="docs/assets/readme-banner.jpg" alt="The official website of ESN Ukraine. News, events, local sections, Erasmus+ opportunities and the ESNcard, built for international and Ukrainian students. esnukraine.org, Students Helping Students." width="100%">
 
 # ESN Ukraine website
 

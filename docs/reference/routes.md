@@ -49,7 +49,8 @@ The Buddy System, Housing, Survival Guide and Projects pages render the shared `
 |---|---|
 | `layout.tsx` | Root layout of the public website: see [Rendering and data flow](../architecture/rendering-and-data-flow.md#layouts) |
 | `error.tsx` | Error boundary ("Something went wrong") |
-| `not-found.tsx` | 404 page, shown when a page calls `notFound()` |
+| `not-found.tsx` | 404 page, shown when a page calls `notFound()` and for every URL that matches no route (see the next row) |
+| `[...notFound]/page.tsx` | Catch-all for URLs that match no other route: it calls `notFound()`, so they get the site's 404 page inside the site layout, with a 404 status. Needed because the app has two root layouts (`(website)` and `studio`) and no `app/layout.tsx`; without it Next.js serves its bare built-in 404 page. Every more specific route, file and redirect still takes precedence. Each unknown URL is rendered once, then served from the cache |
 | `loading.tsx` | Loading spinner during navigation |
 
 ## Sanity Studio
