@@ -125,7 +125,9 @@ const Header = () => {
           isScrolled ? 'shadow-md border-b border-gray-100' : 'border-b border-gray-100'
         }`}
       >
-        <div className="flex justify-between items-center h-[72px] sm:h-20 pl-2 pr-4 sm:px-6 lg:px-8">
+        {/* On desktop a 1fr | auto | 1fr grid keeps the menu centred on the page,
+            whatever the logo and right-side widths are */}
+        <div className="flex justify-between items-center xl:grid xl:grid-cols-[1fr_auto_1fr] h-[72px] sm:h-20 pl-2 pr-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <Link
             href="/"
@@ -135,7 +137,7 @@ const Header = () => {
                 window.scrollTo({ top: 0, behavior: 'instant' });
               }
             }}
-            className="flex items-center transition-opacity duration-200 hover:opacity-90 cursor-pointer shrink-0"
+            className="flex items-center transition-opacity duration-200 hover:opacity-90 cursor-pointer shrink-0 xl:justify-self-start"
           >
             <div className="w-28 h-14 sm:w-32 sm:h-16 flex items-center justify-start sm:justify-center">
               <Image
@@ -230,7 +232,7 @@ const Header = () => {
           </div>
 
           {/* Right Side */}
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center shrink-0 xl:justify-self-end">
             <button
               ref={menuButtonRef}
               type="button"
