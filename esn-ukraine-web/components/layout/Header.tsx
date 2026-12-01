@@ -3,11 +3,37 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 
 import { MAIN_NAV, SOCIAL_LINKS } from '@/lib/navigation';
 import type { NavItem, NavItemMega, NavItemDropdown } from '@/lib/navigation';
 import { lockScroll } from '@/lib/scrollLock';
+
+// -- Helpers --
+const hasSubItems = (item: NavItem): item is NavItemMega | NavItemDropdown =>
+  item.type === 'mega' || item.type === 'dropdown';
+
+/** Flatten mega columns or dropdown items into a single link list */
+const getLinks = (item: NavItem) => {
+  if (item.type === 'mega') return item.columns.flatMap((col) => col.items);
+  if (item.type === 'dropdown') return item.items;
+  return [];
+};
+
+const NAV_HREFS = MAIN_NAV.flatMap((item) =>
+  item.type === 'link' ? [item.href] : getLinks(item).map((link) => link.href),
+);
+
+/** The menu link for the current page: the longest href that is the path itself or a parent
+    of it, so /news/some-article marks News and /about-us/former-boards marks only Former Boards */
+const findCurrentHref = (pathname: string | null) => {
+  if (!pathname) return null;
+  const matches = NAV_HREFS.filter(
+    (href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)),
+  );
+  return matches.sort((a, b) => b.length - a.length)[0] ?? null;
+};
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,6 +41,11 @@ const Header = () => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const desktopMenuRef = useRef<HTMLDivElement>(null);
+  // The dropdown a mouse hover just opened: the click that usually follows the hover
+  // must keep it open rather than toggle it shut again
+  const hoverOpenedRef = useRef<string | null>(null);
+  const currentHref = findCurrentHref(usePathname());
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 0);
@@ -64,6 +95,17 @@ const Header = () => {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isMobileMenuOpen]);
 
+  // A desktop dropdown opened by click or keyboard closes on a click anywhere outside the menu
+  useEffect(() => {
+    if (!activeDropdown || isMobileMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && desktopMenuRef.current?.contains(e.target)) return;
+      setActiveDropdown(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [activeDropdown, isMobileMenuOpen]);
+
   // Cleanup timeout on unmount
   useEffect(() => () => {
     if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
@@ -97,16 +139,10 @@ const Header = () => {
     setActiveDropdown(null);
   }, []);
 
-  // -- Helpers --
-  const hasSubItems = (item: NavItem): item is NavItemMega | NavItemDropdown =>
-    item.type === 'mega' || item.type === 'dropdown';
-
-  /** Flatten mega columns or dropdown items into a single link list */
-  const getLinks = (item: NavItem) => {
-    if (item.type === 'mega') return item.columns.flatMap((col) => col.items);
-    if (item.type === 'dropdown') return item.items;
-    return [];
-  };
+  /** Whether the current page is this item or one of its dropdown links */
+  const isCurrentSection = (item: NavItem) =>
+    currentHref !== null &&
+    (item.type === 'link' ? item.href === currentHref : getLinks(item).some((link) => link.href === currentHref));
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white transition-all duration-300">
@@ -151,9 +187,10 @@ const Header = () => {
           </Link>
 
           {/* ==================== Desktop Menu ==================== */}
-          <div className="hidden xl:flex items-center space-x-5 2xl:space-x-7">
+          <div ref={desktopMenuRef} className="hidden xl:flex items-center space-x-5 2xl:space-x-7">
             {MAIN_NAV.map((item) => {
-              const isActive = activeDropdown === item.label;
+              const isOpen = activeDropdown === item.label;
+              const isCurrent = isCurrentSection(item);
               const links = getLinks(item);
 
               // Simple link (no dropdown)
@@ -162,44 +199,78 @@ const Header = () => {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="relative text-[13px] font-bold tracking-wider uppercase text-esn-dark hover:text-esn-cyan transition-colors duration-200 py-2 block whitespace-nowrap group"
-                    onMouseEnter={() => openDropdown('')}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`relative text-[13px] font-bold tracking-wider uppercase transition-colors duration-200 py-2 block whitespace-nowrap group ${
+                      isCurrent ? 'text-esn-cyan' : 'text-esn-dark hover:text-esn-cyan'
+                    }`}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'mouse') openDropdown('');
+                    }}
                   >
                     {item.label}
-                    <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-esn-cyan transition-all duration-300 group-hover:w-full" />
+                    <span
+                      className={`absolute bottom-0 left-0 h-[2px] bg-esn-cyan transition-all duration-300 ${
+                        isCurrent ? 'w-full' : 'w-0 group-hover:w-full'
+                      }`}
+                    />
                   </Link>
                 );
               }
 
-              // Dropdown item
+              // Dropdown item. Hover opens it only for a mouse: on a touch screen the tap's
+              // emulated hover would open it and the click right after would close it again
               return (
                 <div
                   key={item.label}
                   className="relative"
-                  onMouseEnter={() => openDropdown(item.label)}
-                  onMouseLeave={scheduleClose}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    if (!isOpen) hoverOpenedRef.current = item.label;
+                    openDropdown(item.label);
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === 'mouse') scheduleClose();
+                  }}
+                  onBlur={(e) => {
+                    // Keyboard focus moved past this dropdown: close it. A blur with no new
+                    // focus target (e.g. Safari, which does not focus links on click) is left
+                    // to the outside-click handler, so a click on a dropdown link still lands
+                    const next = e.relatedTarget;
+                    if (next instanceof Node && !e.currentTarget.contains(next)) {
+                      setActiveDropdown((prev) => (prev === item.label ? null : prev));
+                    }
+                  }}
                 >
                   <button
                     type="button"
-                    onClick={() => setActiveDropdown(isActive ? null : item.label)}
+                    onClick={(e) => {
+                      // e.detail is 0 for Enter/Space, so the keyboard always toggles
+                      if (e.detail > 0 && hoverOpenedRef.current === item.label) {
+                        hoverOpenedRef.current = null;
+                        setActiveDropdown(item.label);
+                        return;
+                      }
+                      hoverOpenedRef.current = null;
+                      setActiveDropdown(isOpen ? null : item.label);
+                    }}
                     className={`relative flex items-center gap-1 py-2 text-[13px] font-bold tracking-wider uppercase transition-colors duration-200 whitespace-nowrap group ${
-                      isActive ? 'text-esn-cyan' : 'text-esn-dark hover:text-esn-cyan'
+                      isOpen || isCurrent ? 'text-esn-cyan' : 'text-esn-dark hover:text-esn-cyan'
                     }`}
-                    aria-expanded={isActive}
+                    aria-expanded={isOpen}
                   >
                     <span>{item.label}</span>
                     <ChevronDown
-                      className={`w-3 h-3 transition-transform duration-200 ${isActive ? 'rotate-180' : ''}`}
+                      className={`w-3 h-3 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                     />
                     <span
                       className={`absolute bottom-0 left-0 h-[2px] bg-esn-cyan transition-all duration-300 ${
-                        isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                        isOpen || isCurrent ? 'w-full' : 'w-0 group-hover:w-full'
                       }`}
                     />
                   </button>
 
                   {/* Dropdown Panel */}
-                  {isActive && (
+                  {isOpen && (
                     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50">
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100/80 overflow-hidden animate-menu-slide-down min-w-[220px]">
                         {/* ESN gradient stripe */}
@@ -216,8 +287,11 @@ const Header = () => {
                             <Link
                               key={link.href}
                               href={link.href}
+                              aria-current={link.href === currentHref ? 'page' : undefined}
                               onClick={() => setActiveDropdown(null)}
-                              className="block px-5 py-3 text-sm font-medium text-esn-dark hover:text-esn-cyan hover:bg-esn-cyan/5 transition-all duration-150"
+                              className={`block px-5 py-3 text-sm font-medium hover:text-esn-cyan hover:bg-esn-cyan/5 transition-all duration-150 ${
+                                link.href === currentHref ? 'text-esn-cyan bg-esn-cyan/5' : 'text-esn-dark'
+                              }`}
                             >
                               {link.label}
                             </Link>
@@ -286,7 +360,9 @@ const Header = () => {
                         <button
                           type="button"
                           onClick={() => handleMobileToggle(item.label)}
-                          className="flex items-center justify-between w-full text-left text-esn-dark font-bold text-sm tracking-wider uppercase hover:text-esn-cyan transition-colors duration-200"
+                          className={`flex items-center justify-between w-full text-left font-bold text-sm tracking-wider uppercase hover:text-esn-cyan transition-colors duration-200 ${
+                            isCurrentSection(item) ? 'text-esn-cyan' : 'text-esn-dark'
+                          }`}
                           aria-expanded={activeDropdown === item.label}
                         >
                           <span>{item.label}</span>
@@ -302,8 +378,11 @@ const Header = () => {
                               <Link
                                 key={link.href}
                                 href={link.href}
+                                aria-current={link.href === currentHref ? 'page' : undefined}
                                 onClick={closeMobileMenu}
-                                className="block py-2 text-sm text-esn-dark hover:text-esn-cyan transition-colors duration-200"
+                                className={`block py-2 text-sm hover:text-esn-cyan transition-colors duration-200 ${
+                                  link.href === currentHref ? 'text-esn-cyan font-semibold' : 'text-esn-dark'
+                                }`}
                               >
                                 {link.label}
                               </Link>
@@ -314,8 +393,11 @@ const Header = () => {
                     ) : (
                       <Link
                         href={item.href}
+                        aria-current={isCurrentSection(item) ? 'page' : undefined}
                         onClick={closeMobileMenu}
-                        className="block text-esn-dark font-bold text-sm tracking-wider uppercase hover:text-esn-cyan transition-colors duration-200"
+                        className={`block font-bold text-sm tracking-wider uppercase hover:text-esn-cyan transition-colors duration-200 ${
+                          isCurrentSection(item) ? 'text-esn-cyan' : 'text-esn-dark'
+                        }`}
                       >
                         {item.label}
                       </Link>
