@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  Social sharing card, 1200 × 630. scripts/og/generate.mjs opens this file in headless Chrome
+  with ?d=<JSON of one entry from cards.mjs> and saves a screenshot to public/og/.
+  White ground, outline ESN star in the logo colours, Manrope as on the site.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social card</title>
+<style>
+  @font-face {
+    font-family: 'Manrope';
+    src: url('assets/Manrope.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: block;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #fff; }
+  .card {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    font-family: 'Manrope', sans-serif; color: #2E3192;
+    -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+    /* a faint cyan glow at the star's hub and in the top-right corner */
+    background:
+      radial-gradient(ellipse 30% 46% at 90% 48%, rgba(0, 174, 239, 0.08), transparent 70%),
+      radial-gradient(ellipse 45% 55% at 100% 0%, rgba(0, 174, 239, 0.06), transparent 65%),
+      #fff;
+  }
+  .star { position: absolute; display: block; }
+  .logo { position: absolute; left: 72px; top: 60px; height: 70px; }
+  /* 560px leaves a clear gap between the longest line and the star's left arm */
+  .content { position: absolute; left: 72px; bottom: 112px; width: 560px; }
+  .eyebrow { font-weight: 800; font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase;
+             color: #00AEEF; margin-bottom: 20px; }
+  .title { font-weight: 800; font-size: 84px; line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+  .sub { margin-top: 22px; font-weight: 500; font-size: 25px; line-height: 1.42; letter-spacing: -0.01em;
+         color: #4B5563; text-wrap: pretty; }
+  .url { position: absolute; left: 72px; bottom: 54px; font-weight: 700; font-size: 17px; letter-spacing: 0.02em;
+         color: rgba(46, 49, 146, 0.55); }
+  .error { position: absolute; inset: 0; display: grid; place-items: center; background: #d00; color: #fff;
+           font: 700 40px sans-serif; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <img class="logo" src="../../public/logo-esn-ukraine.png" alt="">
+  <div class="content">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="title" id="title"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="url">esnukraine.org</div>
+</div>
+<script>
+{
+  // ESN star: the same measured redraw as components/ui/EsnStarOutline.tsx
+  // (centre → outer tip = 96 units, octagonal hub, eight bevelled arms with rounded ends).
+  const ARM = [[-7.5, -18.7], [7.5, -18.7], [14.4, -34.3], [14.4, -90.3], [8.7, -96], [-8.7, -96], [-14.4, -90.3], [-14.4, -34.3]];
+  const armPath = (deg) => {
+    const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), r = 5.7;
+    const p = ARM.map(([x, y]) => `${(x * c - y * s).toFixed(2)} ${(x * s + y * c).toFixed(2)}`);
+    return `M ${p[0]} L ${p[1]} L ${p[2]} L ${p[3]} A ${r} ${r} 0 0 0 ${p[4]} L ${p[5]} A ${r} ${r} 0 0 0 ${p[6]} L ${p[7]} Z`;
+  };
+  // Logo colours, clockwise from the top arm (public/esn_ukraine_star_logo.jpg)
+  const ARM_COLOURS = ['#7AC143', '#EC008C', '#F47B20', '#7AC143', '#00AEEF', '#F47B20', '#EC008C', '#00AEEF'];
+
+  // Large, tilted by -8°, cropped by the right edge (as the homepage hero star). Strokes and a
+  // pastel fill fade from the top-left to the bottom-right through a mask.
+  const SIZE = 880, CX = 1088, CY = 305;
+  const arms = ARM_COLOURS.map((col, i) =>
+    `<path d="${armPath(i * 45)}" fill="${col}" fill-opacity="0.07" stroke="${col}" stroke-opacity="0.62"
+       stroke-width="2.75" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
+  document.getElementById('card').insertAdjacentHTML('afterbegin', `
+    <svg class="star" viewBox="-100 -100 200 200" width="${SIZE}" height="${SIZE}"
+         style="left:${CX - SIZE / 2}px;top:${CY - SIZE / 2}px;transform:rotate(-8deg)">
+      <defs>
+        <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="-100" y1="-100" x2="100" y2="100">
+          <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0.35"/>
+        </linearGradient>
+        <mask id="m" maskUnits="userSpaceOnUse" x="-110" y="-110" width="220" height="220">
+          <rect x="-110" y="-110" width="220" height="220" fill="url(#fade)"/>
+        </mask>
+      </defs>
+      <g mask="url(#m)">${arms}</g>
+    </svg>`);
+
+  const fail = (msg) => {
+    document.getElementById('card').insertAdjacentHTML('beforeend', `<div class="error">${msg}</div>`);
+  };
+
+  const card = JSON.parse(new URLSearchParams(location.search).get('d') || 'null');
+  if (!card) {
+    fail('No card data (?d=…)');
+  } else {
+    document.getElementById('eyebrow').textContent = card.eyebrow;
+    document.getElementById('title').textContent = card.title;
+    document.getElementById('sub').textContent = card.sub;
+
+    // Shrink a text block until it fits in `maxLines` lines without overflowing its width.
+    const fit = (el, start, min, maxLines, lineHeight) => {
+      let size = start;
+      const lines = () => Math.round(el.getBoundingClientRect().height / (size * lineHeight));
+      el.style.fontSize = `${size}px`;
+      while (size > min && (lines() > maxLines || el.scrollWidth > el.clientWidth)) {
+        size -= 1;
+        el.style.fontSize = `${size}px`;
+      }
+      return lines() <= maxLines;
+    };
+
+    document.fonts.load('800 84px Manrope').then(() => {
+      if (!document.fonts.check('800 84px Manrope') || !document.fonts.check('500 25px Manrope')) {
+        fail('Manrope did not load');
+        return;
+      }
+      const titleFits = fit(document.getElementById('title'), 84, 52, 2, 1.02);
+      const subFits = fit(document.getElementById('sub'), 25, 21, 2, 1.42);
+      if (!titleFits || !subFits) fail('Text too long for the card');
+    }, () => fail('Manrope did not load'));
+  }
+}
+</script>
+</body>
+</html>

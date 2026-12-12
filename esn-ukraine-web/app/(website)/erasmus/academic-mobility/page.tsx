@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { JsonLd, webPageJsonLd } from '@/lib/jsonld';
 import {
   ArrowLeft,
@@ -21,6 +21,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Learn about Erasmus+ academic mobility for Ukrainian students: study or intern abroad for 3–12 months at partner universities across Europe with EU grants.',
   path: '/erasmus/academic-mobility',
+  image: ogImage('academic-mobility'),
 });
 
 const mobilityTypes = [

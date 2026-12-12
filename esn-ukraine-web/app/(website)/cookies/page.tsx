@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import Link from 'next/link';
 import PolicyPageLayout from '@/components/ui/PolicyPageLayout';
 import CookieSettingsButton from './CookieSettingsButton';
@@ -9,6 +9,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Learn about the cookies used on the ESN Ukraine website, how we use them, and how you can manage your preferences.',
   path: '/cookies',
+  image: ogImage('cookies'),
 });
 
 const TABLE_OF_CONTENTS = [

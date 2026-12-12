@@ -1,4 +1,4 @@
-import { buildMetadata, truncate } from "@/lib/seo";
+import { buildMetadata, ogImage, truncate } from "@/lib/seo";
 import { JsonLd, newsArticleJsonLd } from "@/lib/jsonld";
 import { hasAsset, urlFor, type ProjectedImage } from "@/sanity/lib/image";
 import { notFound } from "next/navigation";
@@ -50,7 +50,7 @@ async function getArticle(rawSlug: string): Promise<NewsArticleDetail> {
 
 function ogImageFor(image: ProjectedImage | null) {
   return hasAsset(image)
-    ? { url: urlFor(image).width(1200).height(630).fit("crop").format("jpg").quality(80).url(), width: 1200, height: 630 }
+    ? { url: urlFor(image).width(1200).height(630).fit("crop").format("jpg").quality(80).url(), width: 1200, height: 630, type: "image/jpeg" }
     : undefined;
 }
 
@@ -77,7 +77,8 @@ export async function generateMetadata({ params }: NewsPageProps): Promise<Metad
     title: article.title,
     description: truncate(article.excerpt),
     path: `/news/${encodeURIComponent(article.slug)}`,
-    image: ogImageFor(article.mainImage),
+    // No card image in the CMS → the section's own card rather than the site-wide default
+    image: ogImageFor(article.mainImage) ?? ogImage("news"),
     type: "article",
     publishedTime: article.publishedAt,
   });

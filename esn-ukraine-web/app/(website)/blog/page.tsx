@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, PenLine } from 'lucide-react';
 import PageHero from '@/components/ui/PageHero';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 
 export const metadata: Metadata = {
   ...buildMetadata({
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     description:
       'Personal stories from ESN Ukraine volunteers about their experiences of studying abroad, along with their best tips.',
     path: '/blog',
+    image: ogImage('blog'),
   }),
   // Placeholder page: keep it out of the index until real content ships.
   robots: { index: false, follow: true },

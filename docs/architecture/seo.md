@@ -21,7 +21,7 @@ This page explains how the website supports search engines and social sharing: m
 | `metadataBase` | `https://` + `VERCEL_PROJECT_PRODUCTION_URL`, else `VERCEL_URL`, else `https://esnukraine.org`. Used to turn relative URLs, such as image paths, into absolute ones. |
 | `title` | `default: "ESN Ukraine"`, `template: "%s \| ESN Ukraine"`. A page sets only its own part, for example `Our Sections`, and the template adds the site name |
 | `description` | A one-sentence description of ESN Ukraine |
-| `openGraph` | Title, description, site name, `/og-image.jpg` (1200 × 630), `locale: en_US`, `type: website`. There is no `url`: each page sets its own |
+| `openGraph` | Title, description, site name, the homepage card `/og/home.jpg` (1200 × 630), `locale: en_US`, `type: website`. There is no `url`: each page sets its own |
 | `twitter` | `summary_large_image` card with the same image |
 | `robots` | `index: true, follow: true` |
 | `verification` | `google`: the Google Search Console verification token, rendered as `<meta name="google-site-verification">` (see [Google Search Console](#google-search-console)) |
@@ -42,7 +42,7 @@ export const metadata = buildMetadata({
 });
 ```
 
-It returns the title, description, canonical URL, and complete Open Graph and Twitter data (site name, `/og-image.jpg` unless `image` is given, `locale: en_US`). This matters because metadata objects are merged **shallowly**: a page that defines `openGraph` itself replaces the whole default object, including the image. `lib/seo.ts` also exports `truncate()`, which shortens CMS text to about 155 characters on a word boundary.
+It returns the title, description, canonical URL, and complete Open Graph and Twitter data (site name, the homepage card `/og/home.jpg` unless `image` is given, `locale: en_US`). This matters because metadata objects are merged **shallowly**: a page that defines `openGraph` itself replaces the whole default object, including the image. `lib/seo.ts` also exports `truncate()`, which shortens CMS text to about 155 characters on a word boundary.
 
 ### Page-level metadata
 
@@ -63,15 +63,32 @@ It returns the title, description, canonical URL, and complete Open Graph and Tw
 - **Title:** the page's own name only, for example `Housing`. The root template adds ` | ESN Ukraine`, so do not write the suffix yourself. Keep the page name short: the whole title should stay under about 60 characters, or Google truncates it.
 - **Uniqueness:** every indexable page needs its own title and description. Do not copy the homepage text.
 - **Description:** one or two sentences, 120–160 characters, specific to the page, in English.
-- **Canonical URL and Open Graph:** use `buildMetadata`, which sets both and keeps the default image.
+- **Canonical URL and Open Graph:** use `buildMetadata`, which sets both. Give the page its own sharing card with `image: ogImage('<name>')`, see [Social sharing images](#social-sharing-images).
 - **Placeholder pages:** add `robots: { index: false, follow: true }` and leave the page out of `app/sitemap.ts` until it has real content.
 
 ## Social sharing images
 
+Every page has its own card: a 1200 × 630 JPEG in `public/og/`, shown when a link is shared on Facebook, X, LinkedIn, Telegram, WhatsApp, Slack, Discord and similar apps. The cards follow the site's look: a white ground, a large outline ESN star in the logo colours cropped by the right edge, the menu section above the page name and one short line below it.
+
 | Page type | Image |
 |---|---|
-| Default | `public/og-image.jpg`, 1200 × 630 |
-| News and event detail pages | The card image (`mainImage`), cropped to 1200 × 630 by `urlFor()`, which honours the editor's hotspot |
+| Every static page | Its own card, set with `image: ogImage('<name>')` in `buildMetadata` (`lib/seo.ts`) |
+| Homepage, 404 pages, any page without `image` | `public/og/home.jpg` (`DEFAULT_OG_IMAGE`) |
+| News and event detail pages | The card image (`mainImage`), cropped to 1200 × 630 by `urlFor()`, which honours the editor's hotspot. Without an image: `public/og/news.jpg` or `public/og/event.jpg` |
+
+Every image is emitted with `og:image:width`, `og:image:height`, `og:image:type` and `og:image:alt`, and the same image as `twitter:image` for a `summary_large_image` card. All pages are pre-rendered, so the tags are in `<head>` for every crawler.
+
+### Add or change a card
+
+1. Add or edit the entry in [`scripts/og/cards.mjs`](../../esn-ukraine-web/scripts/og/cards.mjs): `file` (the image name), `eyebrow` (the menu section), `title` (the page name) and `sub` (one short line from the page).
+2. Run `npm run og` for every card, or `npm run og -- <file>` for one. It needs Google Chrome or Chromium; set `CHROME_PATH` if Chrome is not installed in the usual place.
+3. Pass the card to the page: `image: ogImage('<file>')`.
+4. Commit the JPEG together with the code.
+
+The script renders [`scripts/og/template.html`](../../esn-ukraine-web/scripts/og/template.html) in headless Chrome at 2×, scales it down with `sharp` and writes a baseline sRGB JPEG of about 55–75 KB (WhatsApp ignores images over about 300 KB). The title shrinks to fit two lines and stays clear of the star. The script stops with an error if a text still does not fit, if the font does not load, or if a page uses an `ogImage()` name that has no card. The template uses the Manrope font from `scripts/og/assets/` (SIL Open Font License, see `OFL.txt` there) and `public/logo-esn-ukraine.png`.
+
+> [!NOTE]
+> Social networks cache link previews. After you change a card under the same file name, ask them to fetch it again: [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) ("Scrape Again"), [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) and, for Telegram, the @WebpageBot bot. Image URLs are resolved with `metadataBase`, which points to the production domain on Preview deployments too, so a new card appears in previews only after it is deployed to production.
 
 ## Structured data (JSON-LD)
 

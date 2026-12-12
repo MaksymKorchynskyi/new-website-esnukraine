@@ -4,13 +4,14 @@ import type { EventPreview } from "@/sanity/lib/types";
 import { originalImageUrl } from "@/sanity/lib/image";
 import PageHero from "@/components/ui/PageHero";
 import { EventCard } from "@/components/ui/Card";
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 
 export const metadata = buildMetadata({
   title: 'Past Events',
   description:
     'A look back at ESN Ukraine events: national assemblies, international conferences and community gatherings that brought students and volunteers together.',
   path: '/events',
+  image: ogImage('past-events'),
 });
 
 function truncateToSentences(text: string, maxSentences: number): string {

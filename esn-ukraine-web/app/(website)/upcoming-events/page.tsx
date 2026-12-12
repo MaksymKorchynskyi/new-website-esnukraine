@@ -5,7 +5,7 @@ import UpcomingEvents, {
   type UpcomingEvent,
   type SectionOption,
 } from '@/components/sections/UpcomingEvents.client';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { isUpcomingEvent } from '@/lib/events';
 import { JsonLd, eventJsonLd } from '@/lib/jsonld';
 import { originalImageUrl, type ProjectedImage } from '@/sanity/lib/image';
@@ -16,6 +16,7 @@ export const metadata = buildMetadata({
   description:
     'See what ESN Ukraine and its local sections have planned next. Filter upcoming events by section and save the date.',
   path: '/upcoming-events',
+  image: ogImage('upcoming-events'),
 });
 
 // ==========================================

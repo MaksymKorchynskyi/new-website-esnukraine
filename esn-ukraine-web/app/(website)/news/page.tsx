@@ -5,13 +5,14 @@ import { originalImageUrl } from "@/sanity/lib/image";
 import PageHero from "@/components/ui/PageHero";
 import { NewsCard } from "@/components/ui/Card";
 import NewsletterPopupButton from "@/components/sections/NewsletterPopup.client";
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 
 export const metadata = buildMetadata({
   title: 'News',
   description:
     'Updates, stories and opportunities from ESN Ukraine: projects, partnerships and the people behind the Erasmus Student Network in Ukraine.',
   path: '/news',
+  image: ogImage('news'),
 });
 
 /** Cards in the first row (3 columns on desktop) load eagerly: one of them is the LCP image. */

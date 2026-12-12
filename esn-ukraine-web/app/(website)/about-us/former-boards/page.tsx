@@ -4,7 +4,7 @@ import { sanityFetch } from '@/sanity/lib/fetch';
 import { groq } from 'next-sanity';
 import FormerBoardsClient, { type FormerBoardItem } from './FormerBoardsClient';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { originalImageUrl, type ProjectedImage } from '@/sanity/lib/image';
 import { IMAGE_PROJECTION } from '@/sanity/lib/queries';
 
@@ -13,6 +13,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Meet the former board members of ESN Ukraine who have shaped our organization over the years.',
   path: '/about-us/former-boards',
+  image: ogImage('former-boards'),
 });
 
 // ==========================================

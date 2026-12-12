@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { JsonLd, webPageJsonLd } from '@/lib/jsonld';
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Discover Erasmus+ opportunities for Ukrainian students: academic mobility, Erasmus Mundus Master Programmes, trainings, exchanges, volunteering and more.',
   path: '/erasmus',
+  image: ogImage('erasmus'),
 });
 
 const programmes = [
