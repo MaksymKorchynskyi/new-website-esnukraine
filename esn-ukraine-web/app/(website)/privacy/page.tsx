@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import Link from 'next/link';
 import PolicyPageLayout from '@/components/ui/PolicyPageLayout';
 
@@ -8,6 +8,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Learn how Erasmus Student Network Ukraine collects, uses, and protects your personal data in compliance with GDPR.',
   path: '/privacy',
+  image: ogImage('privacy'),
 });
 
 const TABLE_OF_CONTENTS = [

@@ -25,13 +25,14 @@ This example adds a static page at `/volunteer`.
    ```tsx
    import Link from 'next/link';
    import { ArrowLeft } from 'lucide-react';
-   import { buildMetadata } from '@/lib/seo';
+   import { buildMetadata, ogImage } from '@/lib/seo';
 
    // The root layout adds " | ESN Ukraine" to the title. Every page needs its own title and description.
    export const metadata = buildMetadata({
      title: 'Volunteer',
      description: 'Join ESN Ukraine as a volunteer and help international students in Ukraine.',
      path: '/volunteer',
+     image: ogImage('volunteer'),
    });
 
    export default function VolunteerPage() {
@@ -54,7 +55,9 @@ This example adds a static page at `/volunteer`.
 
    Put interactive parts (state, effects, click handlers) into a separate client component and import it.
 
-2. **Add the page to the sitemap** in `app/sitemap.ts`, in the `staticUrls` list:
+2. **Make its social sharing card:** add a `volunteer` entry to `scripts/og/cards.mjs` and run `npm run og -- volunteer`. It writes `public/og/volunteer.jpg`. See [Social sharing images](../architecture/seo.md#add-or-change-a-card).
+
+3. **Add the page to the sitemap** in `app/sitemap.ts`, in the `staticUrls` list:
 
    ```ts
    {
@@ -64,11 +67,11 @@ This example adds a static page at `/volunteer`.
    },
    ```
 
-3. **Link the page** from the menu or footer if needed. See [Update the navigation](#update-the-navigation-footer-and-social-links).
+4. **Link the page** from the menu or footer if needed. See [Update the navigation](#update-the-navigation-footer-and-social-links).
 
-4. **Check** the page locally and on the Vercel Preview deployment, on desktop and mobile. Verify the title in the browser tab.
+5. **Check** the page locally and on the Vercel Preview deployment, on desktop and mobile. Verify the title in the browser tab.
 
-5. **Document it** in [Routes](../reference/routes.md).
+6. **Document it** in [Routes](../reference/routes.md).
 
 For a page that shows CMS content, also see [Add a content type](add-a-content-type.md).
 
@@ -87,7 +90,7 @@ Some content cannot be edited in Sanity Studio. Change it in these files and dep
 | Footer text and copyright | `components/layout/Footer.tsx` | The copyright year is written out ("© 2026") |
 | Board group headings | `components/sections/BoardSection.client.tsx` (`GROUPS`) and `sanity/schemaTypes/boardMember.ts` (list titles) | Include the term, for example "2025-26". See [Recurring maintenance tasks](maintenance-tasks.md#annual-board-changeover) |
 | Section map | `public/ESN Ukraine section map.webp` | See [Recurring maintenance tasks](maintenance-tasks.md#add-a-new-esn-section) |
-| Default social sharing image | `public/og-image.jpg` | 1200 × 630 px |
+| Social sharing cards (link previews) | `scripts/og/cards.mjs`, then `npm run og` | 1200 × 630 JPEGs in `public/og/`. See [Social sharing images](../architecture/seo.md#social-sharing-images) |
 | Privacy Policy, Cookie Policy | `app/(website)/privacy/page.tsx`, `app/(website)/cookies/page.tsx` | See [below](#update-the-privacy-policy-or-cookie-policy) |
 
 ## Update the navigation, footer and social links

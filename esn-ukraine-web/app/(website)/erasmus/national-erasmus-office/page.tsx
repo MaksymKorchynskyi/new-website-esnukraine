@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { JsonLd, webPageJsonLd } from '@/lib/jsonld';
 import {
   ArrowLeft,
@@ -25,6 +25,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'The National Erasmus+ Office (NEO) in Ukraine: its role in Erasmus+ implementation, services for universities and students, and contact information.',
   path: '/erasmus/national-erasmus-office',
+  image: ogImage('national-erasmus-office'),
 });
 
 const keyFunctions = [

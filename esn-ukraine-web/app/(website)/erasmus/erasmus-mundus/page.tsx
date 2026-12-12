@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { JsonLd, webPageJsonLd } from '@/lib/jsonld';
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Explore Erasmus Mundus Joint Master Programmes: fully funded Master\'s degrees in 2+ European countries with EU scholarships covering tuition, travel and living.',
   path: '/erasmus/erasmus-mundus',
+  image: ogImage('erasmus-mundus'),
 });
 
 const scholarshipDetails = [

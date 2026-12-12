@@ -5,12 +5,24 @@ export const SITE_NAME = 'ESN Ukraine';
 export const SITE_URL = 'https://esnukraine.org';
 /** X / Twitter handle for `twitter:site`. */
 export const TWITTER_SITE = '@esnukraine';
-export const DEFAULT_OG_IMAGE = {
-  url: '/og-image.jpg',
-  width: 1200,
-  height: 630,
-  alt: SITE_NAME,
-};
+interface OgImage {
+  url: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+  type?: string;
+}
+
+/**
+ * A page's social sharing card: public/og/<name>.jpg, 1200 × 630. The cards are rendered by
+ * `npm run og` from scripts/og/cards.mjs, which needs an entry for every name used here.
+ */
+export function ogImage(name: string): OgImage {
+  return { url: `/og/${name}.jpg`, width: 1200, height: 630, type: 'image/jpeg' };
+}
+
+/** Site-wide default (root layout, 404 pages and any page that sets no image): the homepage card. */
+export const DEFAULT_OG_IMAGE: OgImage = { ...ogImage('home'), alt: SITE_NAME };
 
 interface BuildMetadataOptions {
   /** Page title without the site name: the root `title.template` appends " | ESN Ukraine". */
@@ -18,7 +30,7 @@ interface BuildMetadataOptions {
   description: string;
   /** Site-relative path, e.g. "/our-sections". Resolved against `metadataBase`. */
   path: string;
-  image?: { url: string; width?: number; height?: number; alt?: string };
+  image?: OgImage;
   type?: 'website' | 'article';
   publishedTime?: string;
   /** Skip the title template (use for the homepage, which carries the full brand title). */

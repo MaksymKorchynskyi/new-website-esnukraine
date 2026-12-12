@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { JsonLd, webPageJsonLd } from '@/lib/jsonld';
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Erasmus+ youth exchanges, training courses and capacity-building activities for young people and youth workers. Funded opportunities for Ukrainian participants.',
   path: '/erasmus/trainings-and-exchanges',
+  image: ogImage('trainings-and-exchanges'),
 });
 
 const activityTypes = [

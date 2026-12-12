@@ -1,4 +1,4 @@
-import { buildMetadata, truncate } from "@/lib/seo";
+import { buildMetadata, ogImage, truncate } from "@/lib/seo";
 import { JsonLd, newsArticleJsonLd } from "@/lib/jsonld";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { hasAsset, urlFor, type ProjectedImage } from "@/sanity/lib/image";
@@ -50,7 +50,7 @@ async function getEvent(rawSlug: string): Promise<EventDetail> {
 
 function ogImageFor(image: ProjectedImage | null) {
   return hasAsset(image)
-    ? { url: urlFor(image).width(1200).height(630).fit("crop").format("jpg").quality(80).url(), width: 1200, height: 630 }
+    ? { url: urlFor(image).width(1200).height(630).fit("crop").format("jpg").quality(80).url(), width: 1200, height: 630, type: "image/jpeg" }
     : undefined;
 }
 
@@ -77,7 +77,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     title: event.title,
     description: truncate(event.excerpt),
     path: `/events/${encodeURIComponent(event.slug)}`,
-    image: ogImageFor(event.mainImage),
+    // No card image in the CMS → the section's own card rather than the site-wide default
+    image: ogImageFor(event.mainImage) ?? ogImage("event"),
     type: "article",
     publishedTime: event.publishedAt,
   });

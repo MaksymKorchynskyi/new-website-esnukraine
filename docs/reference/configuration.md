@@ -16,6 +16,7 @@ Defined in [`package.json`](../../esn-ukraine-web/package.json):
 | `npm run build` | `next build` | Production build. Pre-renders pages and fetches Sanity content |
 | `npm run start` | `next start` | Serves the production build locally |
 | `npm run lint` | `eslint` | Lints the project with the flat config in `eslint.config.mjs` |
+| `npm run og` | `node scripts/og/generate.mjs` | Renders the social sharing cards into `public/og/` (needs Google Chrome). `npm run og -- <name>` renders one card. See [Social sharing images](../architecture/seo.md#social-sharing-images) |
 
 There is no script for type checking. Run `npx tsc --noEmit`. `next build` does not run ESLint.
 
@@ -53,6 +54,7 @@ The Sanity CLI is installed with the `sanity` package and can be run with `npx s
 | `typescript`, `@types/node`, `@types/react`, `@types/react-dom` | TypeScript compiler and type definitions |
 | `eslint`, `eslint-config-next` | Linting. Keep `eslint-config-next` on the same version as `next` |
 | `tailwindcss`, `postcss`, `autoprefixer` | CSS build pipeline |
+| `sharp` | Scales and encodes the social sharing cards in `npm run og`. The same version Next.js installs for its image optimizer |
 | `geojson-rewind` | Not imported anywhere. It was used by the earlier interactive map |
 
 Keep these package groups on matching versions when you upgrade:
@@ -115,7 +117,7 @@ An ESLint flat config that combines `eslint-config-next/core-web-vitals` and `es
 | File | Purpose |
 |---|---|
 | `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` | Browser and home-screen icons through the Next.js file conventions |
-| `public/og-image.jpg` | Default social sharing image (1200 × 630) |
+| `public/og/*.jpg` | Social sharing cards, one per page (1200 × 630), made by `npm run og`. `home.jpg` is the default |
 | `public/manifest.webmanifest` | A web app manifest. It is not linked from the metadata |
 
 ## Git ignore rules

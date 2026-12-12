@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { sanityFetch } from '@/sanity/lib/fetch';
 import { groq } from 'next-sanity';
 import BoardSection, { type BoardMemberItem } from '@/components/sections/BoardSection.client';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { hasAsset, urlFor, type ProjectedImage } from '@/sanity/lib/image';
 import { IMAGE_PROJECTION } from '@/sanity/lib/queries';
 
@@ -12,6 +12,7 @@ export const metadata = buildMetadata({
   description:
     'Meet the volunteers who lead ESN Ukraine: the National Board members who support student mobility and coordinate our network of local sections.',
   path: '/national-board',
+  image: ogImage('national-board'),
 });
 
 // ==========================================

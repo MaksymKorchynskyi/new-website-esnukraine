@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, ogImage } from '@/lib/seo';
 import { JsonLd, webPageJsonLd } from '@/lib/jsonld';
 import {
   ArrowLeft,
@@ -25,6 +25,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     'Discover the European Solidarity Corps: volunteer, work or run solidarity projects across Europe. Open to ages 18–30, with costs covered by the EU.',
   path: '/erasmus/european-solidarity-corps',
+  image: ogImage('european-solidarity-corps'),
 });
 
 const activityTypes = [
